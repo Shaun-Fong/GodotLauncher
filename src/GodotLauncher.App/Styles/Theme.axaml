@@ -31,7 +31,7 @@
       <SolidColorBrush x:Key="ChannelDevBrush" Color="#9AA1B2" />
       <SolidColorBrush x:Key="OverlayBrush" Color="#B3000000" />
       <SolidColorBrush x:Key="TitleBarButtonHoverBrush" Color="#22FFFFFF" />
-      <SolidColorBrush x:Key="FloatingBarBrush" Color="#F214161C" />
+      <SolidColorBrush x:Key="FloatingBarBrush" Color="#FF14161C" />
       <SolidColorBrush x:Key="AmbientAuraBrush" Color="Transparent" />
       <SolidColorBrush x:Key="AmbientAuraBrush2" Color="Transparent" />
     </ResourceDictionary>
@@ -64,7 +64,7 @@
       <SolidColorBrush x:Key="ChannelDevBrush" Color="#6E7681" />
       <SolidColorBrush x:Key="OverlayBrush" Color="#66000000" />
       <SolidColorBrush x:Key="TitleBarButtonHoverBrush" Color="#14000000" />
-      <SolidColorBrush x:Key="FloatingBarBrush" Color="#FAFFFFFF" />
+      <SolidColorBrush x:Key="FloatingBarBrush" Color="#FFFFFFFF" />
       <SolidColorBrush x:Key="AmbientAuraBrush" Color="Transparent" />
       <SolidColorBrush x:Key="AmbientAuraBrush2" Color="Transparent" />
     </ResourceDictionary>
@@ -113,7 +113,7 @@
       <SolidColorBrush x:Key="ChannelDevBrush" Color="#B6C0D4" />
       <SolidColorBrush x:Key="OverlayBrush" Color="#99000000" />
       <SolidColorBrush x:Key="TitleBarButtonHoverBrush" Color="#26FFFFFF" />
-      <SolidColorBrush x:Key="FloatingBarBrush" Color="#F20C1424" />
+      <SolidColorBrush x:Key="FloatingBarBrush" Color="#FF0E1524" />
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 
