@@ -420,6 +420,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         Themes.Add(new LabeledOption<ThemeMode>(ThemeMode.System, L.Settings.ThemeSystem));
         Themes.Add(new LabeledOption<ThemeMode>(ThemeMode.Light, L.Settings.ThemeLight));
         Themes.Add(new LabeledOption<ThemeMode>(ThemeMode.Dark, L.Settings.ThemeDark));
+        Themes.Add(new LabeledOption<ThemeMode>(ThemeMode.LiquidGlass, L.Settings.ThemeGlass));
 
         Languages.Clear();
         Languages.Add(new LabeledOption<string>(LocalizationService.SystemLanguage, L.Settings.SystemDefault));

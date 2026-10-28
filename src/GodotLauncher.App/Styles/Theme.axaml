@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:styles="using:GodotLauncher.App.Styles">
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Dark">
       <SolidColorBrush x:Key="AppBackgroundBrush" Color="#0F1014" />
@@ -30,6 +31,9 @@
       <SolidColorBrush x:Key="ChannelDevBrush" Color="#9AA1B2" />
       <SolidColorBrush x:Key="OverlayBrush" Color="#B3000000" />
       <SolidColorBrush x:Key="TitleBarButtonHoverBrush" Color="#22FFFFFF" />
+      <SolidColorBrush x:Key="FloatingBarBrush" Color="#F214161C" />
+      <SolidColorBrush x:Key="AmbientAuraBrush" Color="Transparent" />
+      <SolidColorBrush x:Key="AmbientAuraBrush2" Color="Transparent" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Light">
       <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F4F5F8" />
@@ -60,6 +64,56 @@
       <SolidColorBrush x:Key="ChannelDevBrush" Color="#6E7681" />
       <SolidColorBrush x:Key="OverlayBrush" Color="#66000000" />
       <SolidColorBrush x:Key="TitleBarButtonHoverBrush" Color="#14000000" />
+      <SolidColorBrush x:Key="FloatingBarBrush" Color="#FAFFFFFF" />
+      <SolidColorBrush x:Key="AmbientAuraBrush" Color="Transparent" />
+      <SolidColorBrush x:Key="AmbientAuraBrush2" Color="Transparent" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="{x:Static styles:AppThemes.LiquidGlass}">
+      <LinearGradientBrush x:Key="AppBackgroundBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#0C1226" />
+        <GradientStop Offset="0.55" Color="#12102E" />
+        <GradientStop Offset="1" Color="#081420" />
+      </LinearGradientBrush>
+      <RadialGradientBrush x:Key="AmbientAuraBrush" Center="8%,2%" GradientOrigin="8%,2%" RadiusX="110%" RadiusY="110%">
+        <GradientStop Offset="0" Color="#5A3D7BFF" />
+        <GradientStop Offset="0.35" Color="#333D7BFF" />
+        <GradientStop Offset="0.7" Color="#143D7BFF" />
+        <GradientStop Offset="1" Color="#003D7BFF" />
+      </RadialGradientBrush>
+      <RadialGradientBrush x:Key="AmbientAuraBrush2" Center="100%,108%" GradientOrigin="100%,108%" RadiusX="100%" RadiusY="100%">
+        <GradientStop Offset="0" Color="#4A22D3A8" />
+        <GradientStop Offset="0.35" Color="#2C22D3A8" />
+        <GradientStop Offset="0.7" Color="#1222D3A8" />
+        <GradientStop Offset="1" Color="#0022D3A8" />
+      </RadialGradientBrush>
+      <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#590D1424" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#991A2236" />
+      <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#BF28324A" />
+      <SolidColorBrush x:Key="SurfaceAltBrush" Color="#8C131A2B" />
+      <SolidColorBrush x:Key="BorderBrush" Color="#3BFFFFFF" />
+      <SolidColorBrush x:Key="BorderStrongBrush" Color="#4DFFFFFF" />
+      <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F5F7FF" />
+      <SolidColorBrush x:Key="TextSecondaryBrush" Color="#C9D2E6" />
+      <SolidColorBrush x:Key="TextMutedBrush" Color="#93A0BA" />
+      <SolidColorBrush x:Key="AccentBrush" Color="#4C8DFF" />
+      <SolidColorBrush x:Key="AccentHoverBrush" Color="#74A8FF" />
+      <SolidColorBrush x:Key="AccentPressedBrush" Color="#2F6FE0" />
+      <SolidColorBrush x:Key="AccentSoftBrush" Color="#3D3E6FE0" />
+      <SolidColorBrush x:Key="DangerBrush" Color="#FF7A85" />
+      <SolidColorBrush x:Key="DangerHoverBrush" Color="#FF9AA3" />
+      <SolidColorBrush x:Key="DangerTrackBrush" Color="#4D3A1F27" />
+      <SolidColorBrush x:Key="DangerFillBrush" Color="#D9535F" />
+      <SolidColorBrush x:Key="SuccessBrush" Color="#4ADE80" />
+      <SolidColorBrush x:Key="SuccessHoverBrush" Color="#6EE7A0" />
+      <SolidColorBrush x:Key="SuccessPressedBrush" Color="#22B45E" />
+      <SolidColorBrush x:Key="WarningBrush" Color="#FBBF24" />
+      <SolidColorBrush x:Key="ChannelStableBrush" Color="#4ADE80" />
+      <SolidColorBrush x:Key="ChannelRcBrush" Color="#8AB4FF" />
+      <SolidColorBrush x:Key="ChannelBetaBrush" Color="#FDBA74" />
+      <SolidColorBrush x:Key="ChannelDevBrush" Color="#B6C0D4" />
+      <SolidColorBrush x:Key="OverlayBrush" Color="#99000000" />
+      <SolidColorBrush x:Key="TitleBarButtonHoverBrush" Color="#26FFFFFF" />
+      <SolidColorBrush x:Key="FloatingBarBrush" Color="#F20C1424" />
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 

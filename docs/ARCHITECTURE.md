@@ -150,10 +150,12 @@ browser; the page itself never navigates away from the launcher.
 
 ## Theming
 
-`Styles/Theme.axaml` defines semantic brushes twice, under `ThemeDictionaries` for `Light` and `Dark`.
-Views only reference semantic resources, so switching `RequestedThemeVariant` restyles everything
-without restarting. Channel accents (stable green, RC blue, beta orange, dev grey) are separate
-resources used by the pill badges.
+`Styles/Theme.axaml` defines semantic brushes under `ThemeDictionaries` for `Light`, `Dark` and the
+extra `Liquid Glass` variant (translucent panels over an ambient gradient, declared in
+`Styles/AppThemes.cs` because XAML cannot name custom variants). Views only reference semantic
+resources, so switching `RequestedThemeVariant` restyles everything without restarting. Channel
+accents (stable green, RC blue, beta orange, dev grey) are separate resources used by the pill
+badges.
 
 ## Tests
 

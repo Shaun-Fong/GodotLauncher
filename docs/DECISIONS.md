@@ -170,6 +170,16 @@ limit is pushed into the running queue, proxy changes rebuild the HTTP clients, 
 channels are consulted when the banner is composed. `tests/GodotLauncher.App.Tests` asserts each of
 these, so a switch that stops having an effect fails CI.
 
+## Liquid Glass is a theme skin, not a window material
+
+The fourth theme is implemented entirely with brushes: the glass dictionary paints translucent
+surfaces over a layered ambient gradient, and the window keeps its standard opaque background. Real
+acrylic/mica blur needs platform APIs per OS, plus a refraction shader for the "liquid" highlights,
+which Avalonia does not expose portably. Keeping the skin in XAML means light and dark stay untouched,
+switching is instant, and the theme also works on Linux and macOS instead of being a Windows-only
+effect. Custom variants are declared in `Styles/AppThemes.cs` and referenced with `{x:Static}` because
+Avalonia's `ThemeVariant` converter only accepts built-in names.
+
 ## Known gaps
 
 - Cold start ~0.9 s, target 300 ms (see above).

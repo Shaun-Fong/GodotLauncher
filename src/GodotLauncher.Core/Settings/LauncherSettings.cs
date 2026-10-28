@@ -6,6 +6,9 @@ public enum ThemeMode
     System,
     Light,
     Dark,
+
+    /// <summary>Translucent glass surfaces over a coloured backdrop.</summary>
+    LiquidGlass,
 }
 
 /// <summary>What the main window does when the user closes it.</summary>

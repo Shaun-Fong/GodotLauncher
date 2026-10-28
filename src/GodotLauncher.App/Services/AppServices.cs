@@ -20,6 +20,7 @@ using GodotLauncher.Core.Projects;
 using GodotLauncher.Core.Settings;
 using GodotLauncher.Core.Storage;
 using GodotLauncher.Core.Updates;
+using GodotLauncher.App.Styles;
 
 namespace GodotLauncher.App.Services;
 
@@ -694,6 +695,9 @@ public sealed class AppServices : INotifyPropertyChanged
         }
     }
 
+    /// <summary>A custom variant so the glass dictionary can extend the dark palette.</summary>
+    private static readonly ThemeVariant LiquidGlassVariant = new("LiquidGlass", ThemeVariant.Dark);
+
     private void ApplyTheme(ThemeMode mode)
     {
         if (Application.Current is not { } application)
@@ -705,6 +709,7 @@ public sealed class AppServices : INotifyPropertyChanged
         {
             ThemeMode.Light => ThemeVariant.Light,
             ThemeMode.Dark => ThemeVariant.Dark,
+            ThemeMode.LiquidGlass => AppThemes.LiquidGlass,
             _ => ThemeVariant.Default
         };
     }

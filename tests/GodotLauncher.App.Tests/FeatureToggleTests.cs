@@ -35,6 +35,10 @@ public class FeatureToggleTests
         model.SelectedTheme = model.Themes.Single(option => option.Value == ThemeMode.Light);
         Assert.Equal(ThemeMode.Light, environment.Services.Settings.Theme);
         Assert.Equal(ThemeVariant.Light, Application.Current!.RequestedThemeVariant);
+
+        model.SelectedTheme = model.Themes.Single(option => option.Value == ThemeMode.LiquidGlass);
+        Assert.Equal(ThemeMode.LiquidGlass, environment.Services.Settings.Theme);
+        Assert.Equal("LiquidGlass", Application.Current!.RequestedThemeVariant!.Key);
     }
 
     [AvaloniaFact]

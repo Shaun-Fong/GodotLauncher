@@ -27,6 +27,11 @@
   </Window.Styles>
 
   <Grid ColumnDefinitions="238,*">
+    <!-- Ambient light sits behind every panel; it is transparent outside the glass theme. -->
+    <Grid Grid.ColumnSpan="2" IsHitTestVisible="False">
+      <Rectangle Fill="{DynamicResource AmbientAuraBrush}" />
+      <Rectangle Fill="{DynamicResource AmbientAuraBrush2}" />
+    </Grid>
     <!-- Sidebar fills the full window height. -->
     <Border Grid.Column="0" Background="{DynamicResource SidebarBackgroundBrush}"
             BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">

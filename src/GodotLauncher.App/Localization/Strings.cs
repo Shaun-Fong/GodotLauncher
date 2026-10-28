@@ -330,6 +330,8 @@ public sealed class SettingsStrings(IReadOnlyDictionary<string, string> values) 
 
     public string ThemeDark => Get(nameof(ThemeDark));
 
+    public string ThemeGlass => Get(nameof(ThemeGlass));
+
     public string Language => Get(nameof(Language));
 
     public string SystemDefault => Get(nameof(SystemDefault));
