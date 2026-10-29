@@ -88,8 +88,9 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Shuts the application down through the normal close path.</summary>
-    public void ExitApplication()
+    public void ExitApplication(string reason = "unknown")
     {
+        _services.Log.Info($"Exit requested ({reason}); uptime {Program.Clock.Elapsed.TotalMinutes:F0} minute(s).");
         _exiting = true;
         Close();
 
@@ -117,7 +118,7 @@ public partial class MainWindow : Window
             () =>
             {
                 Console.WriteLine($"startup-ms={elapsed}");
-                ExitApplication();
+                ExitApplication("benchmark");
             },
             TimeSpan.FromMilliseconds(150));
     }
@@ -177,7 +178,7 @@ public partial class MainWindow : Window
                 Hide();
                 break;
             case AfterLaunchBehavior.Quit:
-                ExitApplication();
+                ExitApplication("after launching an editor");
                 break;
             default:
                 Activate();

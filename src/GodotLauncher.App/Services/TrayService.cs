@@ -36,6 +36,7 @@ public sealed class TrayService : IDisposable
             };
             _tray.Clicked += (_, _) => _window.ToggleFromTray();
             RebuildMenu();
+            services.Log.Info("Tray icon created.");
 
             _services.LanguageChanged += OnChanged;
             _services.SettingsChanged += OnChanged;
@@ -131,7 +132,7 @@ public sealed class TrayService : IDisposable
         menu.Add(new NativeMenuItemSeparator());
 
         var exit = new NativeMenuItem(strings.Tray.Exit);
-        exit.Click += (_, _) => _window.ExitApplication();
+        exit.Click += (_, _) => _window.ExitApplication("tray menu");
         menu.Add(exit);
 
         _tray.ToolTipText = strings.Tray.Tooltip;
@@ -160,7 +161,7 @@ public sealed class TrayService : IDisposable
                 _window.Hide();
                 break;
             case AfterLaunchBehavior.Quit:
-                _window.ExitApplication();
+                _window.ExitApplication("after launching from the tray");
                 break;
         }
     }

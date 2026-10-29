@@ -18,6 +18,7 @@ public partial class App : Application
 {
     private AppServices? _services;
     private DispatcherTimer? _refreshTimer;
+    private DispatcherTimer? _heartbeatTimer;
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
@@ -108,10 +109,21 @@ public partial class App : Application
 
         desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         desktop.MainWindow = window;
+        desktop.ShutdownRequested += (_, _) =>
+            Program.Log.Info($"Shutdown requested after {DescribeUptime()}.");
         desktop.Exit += (_, _) =>
         {
+            Program.Log.Info($"Application exit after {DescribeUptime()}.");
             services.FlushSettings();
             tray?.Dispose();
+        };
+
+        // A tray application must survive an exception raised by a UI callback: without this
+        // handler Avalonia ends the process and the icon silently disappears.
+        Dispatcher.UIThread.UnhandledException += (_, eventArgs) =>
+        {
+            Program.Log.Write(LogLevel.Error, "Unhandled exception on the UI thread.", eventArgs.Exception);
+            eventArgs.Handled = true;
         };
 
         if (!Program.StartHidden || Program.Benchmark)
@@ -136,7 +148,29 @@ public partial class App : Application
         _refreshTimer.Tick += (_, _) => RefreshWhenDue(services);
         _refreshTimer.Start();
 
+        // A heartbeat proves the process was alive and idle before it disappeared. It is the
+        // only clue available when Windows and the antivirus record no crash at all.
+        _heartbeatTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(5) };
+        _heartbeatTimer.Tick += (_, _) => LogHeartbeat(services, window, tray);
+        _heartbeatTimer.Start();
+        DispatcherTimer.RunOnce(() => LogHeartbeat(services, window, tray), TimeSpan.FromSeconds(30));
+
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static string DescribeUptime()
+    {
+        var uptime = TimeSpan.FromMilliseconds(Program.Clock.ElapsedMilliseconds);
+        return $"{(int)uptime.TotalHours}h {uptime.Minutes}m";
+    }
+
+    private static void LogHeartbeat(AppServices services, MainWindow window, TrayService? tray)
+    {
+        using var process = System.Diagnostics.Process.GetCurrentProcess();
+        Program.Log.Info(
+            $"Heartbeat: pid={process.Id}, uptime={DescribeUptime()}, memory={process.WorkingSet64 / 1024 / 1024} MB, " +
+            $"threads={process.Threads.Count}, windowVisible={window.IsVisible}, " +
+            $"trayAvailable={tray?.IsAvailable ?? false}, activeDownloads={services.Downloads.ActiveCount}.");
     }
 
     private static void RefreshWhenDue(AppServices services)

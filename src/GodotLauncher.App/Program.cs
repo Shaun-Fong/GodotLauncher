@@ -38,6 +38,11 @@ internal static class Program
 
         AppDomain.CurrentDomain.UnhandledException += (_, eventArgs) =>
             Log.Write(LogLevel.Error, "Unhandled exception.", eventArgs.ExceptionObject as Exception);
+
+        // A normal process exit and a silent kill look identical in the log otherwise.
+        AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+            Log.Info($"Process exit after {Clock.Elapsed.TotalMinutes:F0} minute(s).");
+
         TaskScheduler.UnobservedTaskException += (_, eventArgs) =>
         {
             Log.Write(LogLevel.Warning, "Unobserved task exception.", eventArgs.Exception);

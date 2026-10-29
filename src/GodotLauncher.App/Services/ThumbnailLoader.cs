@@ -5,11 +5,15 @@ namespace GodotLauncher.App.Services;
 
 /// <summary>
 /// Downloads and decodes blog cover images. Results (including failures) are cached per URL so
-/// paging back and forth does not fetch the same thumbnail twice.
+/// paging back and forth does not fetch the same thumbnail twice. The cache is bounded: a long
+/// browsing session must not keep every cover ever seen alive.
 /// </summary>
 public static class ThumbnailLoader
 {
+    private const int MaximumCachedImages = 96;
+
     private static readonly ConcurrentDictionary<string, Bitmap?> Cache = new(StringComparer.Ordinal);
+    private static readonly ConcurrentQueue<string> InsertionOrder = new();
     private static readonly SemaphoreSlim Gate = new(4);
 
     /// <summary>Returns the decoded image, or null when the download failed.</summary>
@@ -32,7 +36,7 @@ public static class ThumbnailLoader
                 .ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
             {
-                Cache[url] = null;
+                Remember(url, null);
                 return null;
             }
 
@@ -41,17 +45,34 @@ public static class ThumbnailLoader
             await stream.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
             buffer.Position = 0;
             var bitmap = Bitmap.DecodeToWidth(buffer, 320);
-            Cache[url] = bitmap;
+            Remember(url, bitmap);
             return bitmap;
         }
-        catch (Exception)
+        catch (Exception) when (!cancellationToken.IsCancellationRequested)
         {
-            Cache[url] = null;
+            Remember(url, null);
             return null;
         }
         finally
         {
             Gate.Release();
+        }
+    }
+
+    private static void Remember(string url, Bitmap? bitmap)
+    {
+        if (Cache.TryAdd(url, bitmap))
+        {
+            InsertionOrder.Enqueue(url);
+        }
+        else
+        {
+            Cache[url] = bitmap;
+        }
+
+        while (Cache.Count > MaximumCachedImages && InsertionOrder.TryDequeue(out var oldest))
+        {
+            Cache.TryRemove(oldest, out _);
         }
     }
 }

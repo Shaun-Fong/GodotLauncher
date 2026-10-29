@@ -140,6 +140,11 @@ browser; the page itself never navigates away from the launcher.
 - `TrayService` builds a native tray menu (show, launch default, recent five, refresh, settings, exit)
   and rebuilds it when the language, settings or installation list changes. If the platform has no tray,
   closing the window quits instead.
+- Because a tray application has no window to reveal a failure, the shell logs every exit path with a
+  reason (`tray menu`, `after launching an editor`, `benchmark`), writes a heartbeat every five minutes
+  (pid, uptime, memory, threads, visibility, tray availability) and handles UI-thread exceptions so a
+  single faulty callback cannot end the process. A silent disappearance with no `Application exit` line
+  in `launcher.log` therefore means the process was terminated from outside the runtime.
 - `SingleInstance` uses a named mutex plus an auto-reset event on Windows and a loopback TCP listener on
   Unix; the second process signals "show" and exits.
 - `AutostartService` writes the per-user autostart entry for the current platform when enabled.
