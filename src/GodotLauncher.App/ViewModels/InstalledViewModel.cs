@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.Input;
 using GodotLauncher.App.Mvvm;
 using GodotLauncher.App.Services;
+using GodotLauncher.Core.Install;
 using GodotLauncher.Core.Models;
 using GodotLauncher.Core.Storage;
 
@@ -159,9 +160,16 @@ public sealed partial class InstalledViewModel : ViewModelBase
 
         try
         {
-            var deleteFiles = result.OptionValue && item.Installation.Source != InstallSource.LocalImport;
+            // The checkbox is an explicit request, so imported editors are deleted too.
+            var deleteFiles = result.OptionValue;
             await Services.Library.RemoveAsync(item.Installation.Id, deleteFiles);
             Services.Log.Info($"Removed {item.Title} (delete files: {deleteFiles}).");
+        }
+        catch (InstallException ex)
+        {
+            // The record is kept, so the user can close the editor and try again.
+            Services.Log.Error($"Could not delete the files of {item.Title}.", ex);
+            await ShowErrorAsync(L.Installed.DeleteFilesFailed, ex.Message);
         }
         catch (Exception ex)
         {
@@ -213,14 +221,35 @@ public sealed partial class InstalledViewModel : ViewModelBase
             return;
         }
 
+        var removed = 0;
+        var locked = new List<string>();
         foreach (var installation in candidates)
         {
-            await Services.Library.RemoveAsync(installation.Id, deleteFiles: true);
+            try
+            {
+                if (await Services.Library.RemoveAsync(installation.Id, deleteFiles: true))
+                {
+                    removed++;
+                }
+            }
+            catch (InstallException ex)
+            {
+                Services.Log.Error($"Could not delete the files of {installation.DisplayName}.", ex);
+                locked.Add(installation.DisplayName);
+            }
+        }
+
+        if (locked.Count > 0)
+        {
+            await ShowErrorAsync(
+                L.Installed.CleanPreviews,
+                string.Format(L.Installed.CleanPreviewsFailed, string.Join(", ", locked)));
+            return;
         }
 
         await ShowInfoAsync(
             L.Installed.CleanPreviews,
-            string.Format(L.Installed.CleanPreviewsDone, candidates.Count));
+            string.Format(L.Installed.CleanPreviewsDone, removed));
     }
 
     private Task ShowInfoAsync(string title, string message) =>

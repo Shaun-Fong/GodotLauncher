@@ -107,6 +107,12 @@ executable path relative to the install directory, size on disk, source, hash, p
 launch time and default flag. Writes are atomic (temporary file plus replace). A corrupt registry is
 renamed to `installed.json.corrupt-<timestamp>` and rebuilt empty instead of blocking startup.
 
+Uninstalling can delete the files as well. The checkbox is an explicit request, so it applies to imported
+editors too, but `Installer.IsSafeDeletionTarget` refuses drive roots, the user profile and the launcher's
+own folders. Files are deleted before the record is dropped: when Windows reports a locked executable the
+uninstall stops, keeps the entry and shows the reason, so closing the editor and trying again works.
+
+
 ## Launching
 
 `EditorLauncher` validates the executable, swaps to the `_console.exe` sibling when console output is

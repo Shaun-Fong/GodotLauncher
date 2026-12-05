@@ -125,6 +125,7 @@ public sealed class ExploreStrings(IReadOnlyDictionary<string, string> values) :
 
     public string Count => Get(nameof(Count));
 
+
     public string AllChannels => Get(nameof(AllChannels));
 
     public string Edition => Get(nameof(Edition));
@@ -211,6 +212,9 @@ public sealed class DownloadsStrings(IReadOnlyDictionary<string, string> values)
 public sealed class InstalledStrings(IReadOnlyDictionary<string, string> values) : StringGroup(values, "Installed")
 {
     public string Count => Get(nameof(Count));
+    public string DeleteFilesFailed => Get(nameof(DeleteFilesFailed));
+
+    public string CleanPreviewsFailed => Get(nameof(CleanPreviewsFailed));
 
     public string Title => Get(nameof(Title));
 

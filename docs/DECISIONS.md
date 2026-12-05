@@ -248,3 +248,11 @@ standard archives which put the executable at the root. Instead of special-casin
 executable finder searches the archive root and one nested level, and the installer unwraps a staging
 directory that contains exactly one folder. Both editions therefore end up flattened in their install
 directory, with `GodotSharp/` beside the managed executable.
+
+## Uninstalling deletes files only when the checkbox is ticked
+
+The uninstall dialog keeps "delete the files on disk" unchecked for editors that were registered from an
+existing folder, because those files belong to the user. Ticking it is treated as an explicit request for
+any source, so imported editors are deleted too; the operation is still guarded against drive roots, the
+user profile and the data folder. The registry record is written only after the files are gone, and a locked
+executable keeps both the files and the record while the error dialog names the reason.
