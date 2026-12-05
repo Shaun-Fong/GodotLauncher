@@ -478,7 +478,15 @@ public sealed class InstallationLibraryTests
     {
         Assert.False(Installer.IsSafeDeletionTarget(null));
         Assert.False(Installer.IsSafeDeletionTarget(string.Empty));
-        Assert.False(Installer.IsSafeDeletionTarget(Path.GetPathRoot(Environment.SystemDirectory) ?? "C:\\"));
+        // SystemDirectory is empty outside Windows, so fall back to the temp path root instead
+        // of a Windows drive letter, which is just a relative name on other platforms.
+        var systemRoot = Path.GetPathRoot(Environment.SystemDirectory);
+        if (string.IsNullOrEmpty(systemRoot))
+        {
+            systemRoot = Path.GetPathRoot(Path.GetTempPath());
+        }
+
+        Assert.False(Installer.IsSafeDeletionTarget(systemRoot));
         Assert.False(Installer.IsSafeDeletionTarget(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)));
         Assert.False(Installer.IsSafeDeletionTarget(AppPaths.CreateDefault().DataDirectory));
 
