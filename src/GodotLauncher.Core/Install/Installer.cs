@@ -286,22 +286,76 @@ public sealed class Installer
     }
 
     /// <summary>Deletes a directory, ignoring the usual access and in-use errors.</summary>
-    public static void TryDeleteDirectory(string directory)
+    public static void TryDeleteDirectory(string directory) => TryDeleteDirectory(directory, out _);
+
+    /// <summary>
+    /// Guards destructive uninstalls: the target must be a directory deep enough to
+    /// belong to one editor, and never a drive root, the user profile or the
+    /// launcher's own data folder.
+    /// </summary>
+    public static bool IsSafeDeletionTarget(string? directory)
     {
+        if (string.IsNullOrWhiteSpace(directory))
+        {
+            return false;
+        }
+
+        string full;
+        try
+        {
+            full = Path.GetFullPath(directory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+
+        var root = Path.GetPathRoot(full);
+        if (string.IsNullOrEmpty(full) || string.Equals(full, root?.TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        var segments = full.Split([Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar], StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length < 2)
+        {
+            return false;
+        }
+
+        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (!string.IsNullOrEmpty(profile) &&
+            string.Equals(full, profile.TrimEnd(Path.DirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        var data = AppPaths.CreateDefault().DataDirectory.TrimEnd(Path.DirectorySeparatorChar);
+        var install = AppPaths.CreateDefault().InstallRoot.TrimEnd(Path.DirectorySeparatorChar);
+        return !string.Equals(full, data, StringComparison.OrdinalIgnoreCase) &&
+               !string.Equals(full, install, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Deletes a directory and reports why it could not be removed. An editor that is still
+    /// running keeps its executable locked, which Windows reports as a plain IOException.
+    /// </summary>
+    public static bool TryDeleteDirectory(string directory, out string? error)
+    {
+        error = null;
         if (!Directory.Exists(directory))
         {
-            return;
+            return true;
         }
 
         try
         {
             Directory.Delete(directory, recursive: true);
+            return !Directory.Exists(directory);
         }
-        catch (IOException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-        }
-        catch (UnauthorizedAccessException)
-        {
+            error = ex.Message;
+            return false;
         }
     }
 }

@@ -442,7 +442,7 @@ public sealed class InstallationLibraryTests
     }
 
     [Fact]
-    public async Task Library_RemovesManagedFilesButKeepsImportedOnes()
+    public async Task Library_DeletesFilesOnlyWhenExplicitlyAsked()
     {
         using var temp = new TempDirectory();
         var (library, _) = CreateLibrary(temp);
@@ -454,16 +454,68 @@ public sealed class InstallationLibraryTests
 
         var importedDirectory = temp.Subdirectory("imported");
         var imported = Record("4.3-stable", source: InstallSource.LocalImport) with { InstallPath = importedDirectory };
-        File.WriteAllText(Path.Combine(importedDirectory, "Godot.exe"), "binary");
+        var importedDeletedDirectory = temp.Subdirectory("imported-deleted");
+        var importedDeleted = Record("4.2-stable", source: InstallSource.LocalImport) with { InstallPath = importedDeletedDirectory };
 
         await library.AddOrUpdateAsync(managed);
         await library.AddOrUpdateAsync(imported);
+        await library.AddOrUpdateAsync(importedDeleted);
+        File.WriteAllText(Path.Combine(importedDirectory, "Godot.exe"), "binary");
+        File.WriteAllText(Path.Combine(importedDeletedDirectory, "Godot.exe"), "binary");
 
         await library.RemoveAsync(managed.Id, deleteFiles: true);
-        await library.RemoveAsync(imported.Id, deleteFiles: true);
+        await library.RemoveAsync(imported.Id, deleteFiles: false);
+        await library.RemoveAsync(importedDeleted.Id, deleteFiles: true);
 
         Assert.False(Directory.Exists(managed.InstallPath));
         Assert.True(Directory.Exists(importedDirectory));
+        Assert.False(Directory.Exists(importedDeletedDirectory));
+        Assert.Empty(library.Items);
+    }
+
+    [Fact]
+    public void Installer_RefusesToDeleteProtectedFolders()
+    {
+        Assert.False(Installer.IsSafeDeletionTarget(null));
+        Assert.False(Installer.IsSafeDeletionTarget(string.Empty));
+        Assert.False(Installer.IsSafeDeletionTarget(Path.GetPathRoot(Environment.SystemDirectory) ?? "C:\\"));
+        Assert.False(Installer.IsSafeDeletionTarget(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)));
+        Assert.False(Installer.IsSafeDeletionTarget(AppPaths.CreateDefault().DataDirectory));
+
+        using var temp = new TempDirectory();
+        Assert.True(Installer.IsSafeDeletionTarget(Path.Combine(temp.Path, "std", "4.7.2-stable")));
+    }
+
+    [Fact]
+    public async Task RemoveAsync_KeepsTheRecordWhenTheFilesAreStillInUse()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        using var temp = new TempDirectory();
+        var (library, _) = CreateLibrary(temp);
+        await library.LoadAsync();
+
+        var managed = Record("4.7.2-stable");
+        Directory.CreateDirectory(managed.InstallPath);
+        var executable = Path.Combine(managed.InstallPath, "Godot.exe");
+        File.WriteAllText(executable, "binary");
+        await library.AddOrUpdateAsync(managed);
+
+        // An editor that is still running keeps its executable open and Windows refuses to
+        // delete the folder. The record must survive so the user can retry after closing it.
+        using (new FileStream(executable, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            await Assert.ThrowsAsync<InstallException>(() => library.RemoveAsync(managed.Id, deleteFiles: true));
+        }
+
+        Assert.True(Directory.Exists(managed.InstallPath));
+        Assert.Single(library.Items);
+
+        await library.RemoveAsync(managed.Id, deleteFiles: true);
+        Assert.False(Directory.Exists(managed.InstallPath));
         Assert.Empty(library.Items);
     }
 

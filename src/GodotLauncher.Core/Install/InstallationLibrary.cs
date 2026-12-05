@@ -142,40 +142,43 @@ public sealed class InstallationLibrary
     }
 
     /// <summary>
-    /// Removes a record and optionally deletes its files. Files are never
-    /// deleted for locally imported editors, because the launcher does not own
-    /// that directory.
+    /// Removes a record and, when asked, deletes the files it points at. Deleting
+    /// imported editors is allowed because the checkbox is an explicit request,
+    /// but obviously dangerous paths are refused. The record is only dropped after
+    /// its files are gone: a failed delete (for example because the editor is
+    /// still running) keeps the entry so the user can close the editor and retry.
     /// </summary>
     public async Task<bool> RemoveAsync(string id, bool deleteFiles, CancellationToken cancellationToken = default)
     {
-        InstalledVersion? target = null;
-        var filesDeleted = false;
-
-        await MutateAsync(list =>
-        {
-            target = list.FirstOrDefault(i => string.Equals(i.Id, id, StringComparison.OrdinalIgnoreCase));
-            if (target is null)
-            {
-                return false;
-            }
-
-            list.Remove(target);
-            return true;
-        }, cancellationToken).ConfigureAwait(false);
-
+        var target = Items.FirstOrDefault(i => string.Equals(i.Id, id, StringComparison.OrdinalIgnoreCase));
         if (target is null)
         {
             return false;
         }
 
-        if (deleteFiles && target.Source != InstallSource.LocalImport)
+        if (deleteFiles)
         {
-            Installer.TryDeleteDirectory(target.InstallPath);
-            filesDeleted = !Directory.Exists(target.InstallPath);
+            if (!Installer.IsSafeDeletionTarget(target.InstallPath))
+            {
+                throw new InstallException(
+                    $"Refusing to delete '{target.InstallPath}' because it looks like a system folder.");
+            }
+
+            if (!Installer.TryDeleteDirectory(target.InstallPath, out var error))
+            {
+                throw new InstallException(
+                    $"Could not delete the editor files at '{target.InstallPath}'. {error}".TrimEnd());
+            }
         }
 
-        Changed?.Invoke(this, EventArgs.Empty);
-        return filesDeleted || target.Source == InstallSource.LocalImport;
+        var removed = false;
+        await MutateAsync(list =>
+        {
+            removed = list.RemoveAll(i => string.Equals(i.Id, target.Id, StringComparison.OrdinalIgnoreCase)) > 0;
+            return removed;
+        }, cancellationToken).ConfigureAwait(false);
+
+        return removed;
     }
 
     /// <summary>Marks exactly one installation as the default.</summary>
